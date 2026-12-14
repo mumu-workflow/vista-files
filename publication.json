@@ -1,0 +1,9 @@
+{
+  "slug": "vista-files",
+  "title": "Vista",
+  "kind": "project",
+  "status": "published",
+  "version": "0.3.2",
+  "visibility": "public",
+  "github_repo": "mumu-workflow/vista-files"
+}
