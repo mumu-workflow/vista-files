@@ -120,10 +120,17 @@ struct Browser:View {
                 if p.loading {ProgressView().controlSize(.small)}
                 Text("\(p.visible.count) 项")
                 if !p.picked.isEmpty {Text("已选 \(p.picked.count) 项").foregroundStyle(Color.accentColor)}
+                if active && !d.transferStatus.isEmpty {
+                    Text(d.transferStatus).lineLimit(1).help(d.transferStatus)
+                }
                 Spacer()
                 if let dest=right ? d.tabs[d.index] : d.other {
-                    Button(right ? "← 复制":"复制 →"){d.transfer(Array(p.picked),dest.path,false)}.disabled(p.picked.isEmpty || d.busy)
-                    Button(right ? "← 移动":"移动 →"){d.transfer(Array(p.picked),dest.path,true)}.disabled(p.picked.isEmpty || d.busy)
+                    let copy = p.picked.count > 1 ? "批量复制" : "复制"
+                    let move = p.picked.count > 1 ? "批量移动" : "移动"
+                    Button(right ? "← \(copy)" : "\(copy) →"){d.transfer(Array(p.picked),dest.path,false)}
+                        .disabled(p.picked.isEmpty || d.busy || dest.archives)
+                    Button(right ? "← \(move)" : "\(move) →"){d.transfer(Array(p.picked),dest.path,true)}
+                        .disabled(p.picked.isEmpty || d.busy || dest.archives)
                 }else if !p.archives, let n=try? p.path.resourceValues(forKeys:[.volumeAvailableCapacityKey]).volumeAvailableCapacity {Text("可用 "+sizeText(Int64(n)))}
             }.font(.callout).foregroundStyle(.secondary).padding(.horizontal,14).frame(height:36)
         }.frame(minWidth:330)

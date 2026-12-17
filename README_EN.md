@@ -12,7 +12,7 @@
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
 <p align="center">
-  <a href="https://github.com/mumu-workflow/vista-files/releases/download/v0.3.2/Vista-v0.3.2-macOS-arm64.zip"><b>Download Vista v0.3.2</b></a> · <a href="https://github.com/mumu-workflow/vista-files/releases/tag/v0.3.2">Release notes and checksums</a><br/>
+  <a href="https://github.com/mumu-workflow/vista-files/releases/download/v0.3.3/Vista-v0.3.3-macOS-arm64.zip"><b>Download Vista v0.3.3</b></a> · <a href="https://github.com/mumu-workflow/vista-files/releases/tag/v0.3.3">Release notes and checksums</a><br/>
   <sub>Apple Silicon · macOS 26+ · Ad hoc signed, not notarized by Apple</sub>
 </p>
 
@@ -40,20 +40,21 @@ Vista leaves Finder settings intact. Use the context menu to reveal a file in Fi
 
 - **Folder tree and tabs** — Expand folders or enter a path directly. Main pane tab paths are stored locally and accessible folders reopen at launch.
 - **Preview and filtering** — Filter the current list by name and sort by size or date. Dedicated previews support images, PDFs and the first 64 KiB of plain text. Other formats depend on Quick Look.
+- **Batch copy and move** — Select multiple files or folders in split view, then choose the batch copy or move button. You can also use ⌘C to copy, ⌘V to paste, or ⌥⌘V to move items to the current folder.
 - **Batch rename** — Select files and enter a prefix from the context menu. Vista sorts by original name and preserves extensions, producing names like Booklet-001.pdf and Booklet-002.pdf.
 - **Archive collection** — Recursively lists ZIP, 7z, RAR, tar.gz and other archives. Creating folders and pasting are disabled here. Moving or deleting affects the original files.
 
 ## File safety and privacy
 
-A name conflict stops the batch. Completed operations remain in place. Vista displays paths and asks for confirmation before moving items to Trash. If Trash is unavailable, the operation stops without permanently deleting the item.
+Vista checks the entire selection before copying or moving. A missing source, name conflict, or attempt to put a folder inside itself stops the batch before it starts. If a disk or permission error happens during transfer, Vista stops and reports which items completed, failed, or were not attempted. Completed operations remain in place. Vista displays paths and asks for confirmation before moving items to Trash. If Trash is unavailable, the operation stops without permanently deleting the item.
 
 Undo history lasts for the current session. Undoing a copy sends the copy and subsequent edits to Trash. Wait for transfers to finish before quitting. Network volumes, cross-volume moves and large transfers have not been fully tested. Back up important files first.
 
 ## Download and install
 
-Download the [Apple Silicon ZIP](https://github.com/mumu-workflow/vista-files/releases/download/v0.3.2/Vista-v0.3.2-macOS-arm64.zip), extract it and drag Vista.app to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block launch. You can also build from source below.
+Download the [Apple Silicon ZIP](https://github.com/mumu-workflow/vista-files/releases/download/v0.3.3/Vista-v0.3.3-macOS-arm64.zip), extract it and drag Vista.app to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block launch. You can also build from source below.
 
-Download `SHA256SUMS` from the [same release](https://github.com/mumu-workflow/vista-files/releases/tag/v0.3.2) and run `shasum -a 256 -c SHA256SUMS` in the folder containing both files.
+Download `SHA256SUMS` from the [same release](https://github.com/mumu-workflow/vista-files/releases/tag/v0.3.3) and run `shasum -a 256 -c SHA256SUMS` in the folder containing both files.
 
 ## Keyboard shortcuts
 
@@ -78,11 +79,13 @@ open build/Vista.app
 
 ```sh
 mkdir -p build
-swiftc Model.swift Tests/Verify.swift -o build/verify
+swiftc Model.swift Transfer.swift Tests/Verify.swift -o build/verify
 build/verify
 # Optional Trash and restore test with a disposable sample
 build/verify --trash
-swiftc -parse-as-library Model.swift Browser.swift Preview.swift Tests/PreviewCheck.swift -o build/preview-check
+swiftc -parse-as-library Model.swift Transfer.swift Tests/TransferCheck.swift -o build/transfer-check
+build/transfer-check
+swiftc -parse-as-library Model.swift Transfer.swift Browser.swift Preview.swift Tests/PreviewCheck.swift -o build/preview-check
 build/preview-check
 ```
 

@@ -117,6 +117,7 @@ final class Desk:ObservableObject {
     @Published var preview=true
     @Published var quickItem:URL?
     @Published var message=""
+    @Published var transferStatus=""
     @Published var busy=false
     @Published var history=[[Receipt]]()
     var cut=[URL]()
@@ -147,8 +148,36 @@ final class Desk:ObservableObject {
         transfer(urls,current.path,forceMove || (stamp==pb.changeCount && !cut.isEmpty))
     }
     func transfer(_ urls:[URL],_ dest:URL,_ move:Bool){
-        guard dest.isFileURL else{message="请选择实际文件夹作为目标。";return}
-        perform(urls.map{Change(from:$0,to:dest.appendingPathComponent($0.lastPathComponent),copy: !move)})
+        guard !busy, !urls.isEmpty else { return }
+        busy = true
+        transferStatus = ""
+        DispatchQueue.global(qos: .userInitiated).async {
+            let outcome = Result { try TransferPlan(urls, to: dest, move: move).execute() }
+            DispatchQueue.main.async {
+                self.busy = false
+                switch outcome {
+                case .failure(let error):
+                    self.message = "未执行任何项目。\n" + error.localizedDescription
+                case .success(let result):
+                    if result.completed > 0 {
+                        if result.allUndoable { self.history.append(result.receipts) }
+                        if move {
+                            let moved = Set(result.receipts.map { $0.change.from })
+                            self.cut.removeAll(where: moved.contains)
+                        }
+                    }
+                    if !result.allUndoable { self.history.removeAll() }
+                    let verb = move ? "移动" : "复制"
+                    self.transferStatus = "已\(verb) \(result.completed) 项"
+                    if let failure = result.failureMessage {
+                        self.message = failure + (result.allUndoable ? "" : "\n部分已完成的项目无法记录撤销信息。")
+                    } else if !result.allUndoable {
+                        self.message = self.transferStatus + "。部分已完成的项目无法记录撤销信息。"
+                    }
+                    self.refresh()
+                }
+            }
+        }
     }
     func perform(_ changes:[Change]){
         guard !busy && !changes.isEmpty else{return}
